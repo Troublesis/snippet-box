@@ -11,6 +11,8 @@ export const Snippets = (): JSX.Element => {
     useContext(SnippetsContext);
 
   const [filter, setFilter] = useState<string | null>(null);
+  // Tag list is collapsed by default on mobile (ignored on md+ screens).
+  const [tagsOpen, setTagsOpen] = useState(false);
   const [sortBy, setSortBy] = useState<SortBy>('updated');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
 
@@ -71,8 +73,22 @@ export const Snippets = (): JSX.Element => {
               </div>
               <hr />
 
-              <h5 className='card-title'>Filter by tags</h5>
-              <Fragment>
+              <h5
+                className='card-title d-flex justify-content-between align-items-center cursor-pointer user-select-none mb-md-3'
+                onClick={() => setTagsOpen(o => !o)}
+              >
+                <span>
+                  Filter by tags
+                  {filter && (
+                    <small className='text-success ms-2 d-md-none'>
+                      ({filter})
+                    </small>
+                  )}
+                </span>
+                <span className='d-md-none'>{tagsOpen ? '▲' : '▼'}</span>
+              </h5>
+              {/* Collapsed by default on mobile; always visible from md up. */}
+              <div className={tagsOpen ? '' : 'd-none d-md-block'}>
                 {tagCount.map((tag, idx) => {
                   const isActiveFilter = filter === tag.name;
 
@@ -89,15 +105,15 @@ export const Snippets = (): JSX.Element => {
                     </div>
                   );
                 })}
-              </Fragment>
-              <div className='d-grid mt-3'>
-                <Button
-                  text='Clear filters'
-                  color='secondary'
-                  small
-                  outline
-                  handler={clearFilterHandler}
-                />
+                <div className='d-grid mt-3'>
+                  <Button
+                    text='Clear filters'
+                    color='secondary'
+                    small
+                    outline
+                    handler={clearFilterHandler}
+                  />
+                </div>
               </div>
             </Card>
           </div>
